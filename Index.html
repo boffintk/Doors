@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Terror 3D</title>
+<style>
+body { margin:0; overflow:hidden; background:black; }
+
+/* BOTONES */
+.btn {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+}
+
+#up { bottom:120px; left:80px; }
+#down { bottom:20px; left:80px; }
+#left { bottom:70px; left:20px; }
+#right { bottom:70px; left:140px; }
+
+</style>
+</head>
+<body>
+
+<div id="up" class="btn"></div>
+<div id="down" class="btn"></div>
+<div id="left" class="btn"></div>
+<div id="right" class="btn"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+// ESCENA
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+// CÁMARA (primera persona)
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+
+// RENDER
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// LUZ
+const light = new THREE.PointLight(0xffffff, 1, 10);
+scene.add(light);
+
+// SUELO
+const floorGeo = new THREE.PlaneGeometry(50,50);
+const floorMat = new THREE.MeshStandardMaterial({color:0x111111});
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI/2;
+scene.add(floor);
+
+// JUGADOR
+camera.position.set(0,1.6,5);
+
+// ENEMIGO
+const enemyGeo = new THREE.BoxGeometry(1,2,1);
+const enemyMat = new THREE.MeshStandardMaterial({color:0xff0000});
+const enemy = new THREE.Mesh(enemyGeo, enemyMat);
+enemy.position.set(0,1,-5);
+scene.add(enemy);
+
+// CONTROLES TOUCH
+let moveForward=false, moveBack=false, moveLeft=false, moveRight=false;
+
+function setupBtn(id, action){
+  const btn = document.getElementById(id);
+  btn.addEventListener("touchstart", ()=> action(true));
+  btn.addEventListener("touchend", ()=> action(false));
+}
+
+setupBtn("up", v=>moveForward=v);
+setupBtn("down", v=>moveBack=v);
+setupBtn("left", v=>moveLeft=v);
+setupBtn("right", v=>moveRight=v);
+
+// LOOP
+function animate(){
+  requestAnimationFrame(animate);
+
+  // MOVIMIENTO
+  if(moveForward) camera.position.z -= 0.1;
+  if(moveBack) camera.position.z += 0.1;
+  if(moveLeft) camera.position.x -= 0.1;
+  if(moveRight) camera.position.x += 0.1;
+
+  // ENEMIGO TE SIGUE
+  enemy.position.x += (camera.position.x - enemy.position.x) * 0.01;
+  enemy.position.z += (camera.position.z - enemy.position.z) * 0.01;
+
+  // LUZ SIGUE AL JUGADOR (linterna)
+  light.position.copy(camera.position);
+
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
