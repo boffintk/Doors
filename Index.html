@@ -1,142 +1,96 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Terror 3D Tablet</title>
-<style>
-body { margin:0; overflow:hidden; background:black; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOFFIN w</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            text-align: center; 
+            padding: 60px 20px; 
+            margin: 0;
+            min-height: 100vh;
+        }
+        h1 { 
+            font-size: 4em; 
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        p { font-size: 1.4em; margin-bottom: 40px; }
+        
+        .socials { 
+            margin: 50px auto; 
+            display: flex; 
+            justify-content: center; 
+            gap: 35px; 
+            flex-wrap: wrap; 
+        }
+        .socials a { 
+            font-size: 3.2em; 
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        }
+        .socials a:hover { 
+            transform: scale(1.25) rotate(8deg); 
+            box-shadow: 0 15px 25px rgba(0,0,0,0.4);
+        }
 
-/* BOTONES */
-.btn {
-  position:absolute;
-  width:60px;
-  height:60px;
-  background:rgba(255,255,255,0.2);
-  border-radius:10px;
-}
+        /* Colores oficiales */
+        .discord { background: #5865F2; color: white; }
+        .youtube { background: #FF0000; color: white; }
+        .tiktok { background: linear-gradient(135deg, #FF0050, #00F2EA); color: white; }
 
-/* MOVIMIENTO */
-#up { bottom:120px; left:80px; }
-#down { bottom:20px; left:80px; }
-#left { bottom:70px; left:20px; }
-#right { bottom:70px; left:140px; }
+        .mods-btn {
+            display: inline-block;
+            margin: 30px auto;
+            padding: 18px 45px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #ff00cc, #3333ff);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+        .mods-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
 
-/* LINTERNA */
-#lightBtn {
-  bottom:70px;
-  right:40px;
-}
-</style>
+        footer {
+            margin-top: 80px;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+    </style>
 </head>
 <body>
+    <h1>¡HOLA SOY BOFFIN! w</h1>
+    <p>Esta es mi página web oficial w</p>
+    
+    <div class="socials">
+        <a href="https://discord.gg/YSN2zCX6" class="discord" title="Discord" target="_blank"><i class="fab fa-discord"></i></a>
+        <a href="https://www.youtube.com/@boffin-v6w" class="youtube" title="YouTube" target="_blank"><i class="fab fa-youtube"></i></a>
+        <a href="https://www.tiktok.com/@boffin756" class="tiktok" title="TikTok" target="_blank"><i class="fab fa-tiktok"></i></a>
+    </div>
 
-<div id="up" class="btn"></div>
-<div id="down" class="btn"></div>
-<div id="left" class="btn"></div>
-<div id="right" class="btn"></div>
-<div id="lightBtn" class="btn"></div>
+    <a href="https://boffintk.github.io/Modsboffin/" class="mods-btn" target="_blank">EXPLORA MODS AQUI</a>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
-
-<script>
-// ESCENA
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
-
-// CÁMARA
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
-camera.position.set(0,1.6,5);
-
-// RENDER
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-// LUZ (linterna)
-const light = new THREE.PointLight(0xffffff, 2, 10);
-scene.add(light);
-let lightOn = true;
-
-// SUELO
-const floorGeo = new THREE.PlaneGeometry(50,50);
-const floorMat = new THREE.MeshStandardMaterial({color:0x111111});
-const floor = new THREE.Mesh(floorGeo, floorMat);
-floor.rotation.x = -Math.PI/2;
-scene.add(floor);
-
-// ENEMIGO 👹
-const enemyGeo = new THREE.BoxGeometry(1,2,1);
-const enemyMat = new THREE.MeshStandardMaterial({color:0xaa0000});
-const enemy = new THREE.Mesh(enemyGeo, enemyMat);
-enemy.position.set(0,1,-10);
-scene.add(enemy);
-
-// CONTROLES
-let moveF=false, moveB=false, moveL=false, moveR=false;
-
-// BOTONES
-function btn(id, variable){
-  const el = document.getElementById(id);
-  el.addEventListener("touchstart", ()=> variable.val=true);
-  el.addEventListener("touchend", ()=> variable.val=false);
-}
-
-let f={val:false}, b={val:false}, l={val:false}, r={val:false};
-
-btn("up", f);
-btn("down", b);
-btn("left", l);
-btn("right", r);
-
-// LINTERNA
-document.getElementById("lightBtn").addEventListener("touchstart", ()=>{
-  lightOn = !lightOn;
-});
-
-// ROTACIÓN CON DEDO
-let touchX=0;
-document.addEventListener("touchmove", (e)=>{
-  let dx = e.touches[0].clientX - touchX;
-  camera.rotation.y -= dx * 0.005;
-  touchX = e.touches[0].clientX;
-});
-
-// LOOP
-function animate(){
-  requestAnimationFrame(animate);
-
-  // MOVIMIENTO
-  if(f.val){
-    camera.position.x -= Math.sin(camera.rotation.y)*0.1;
-    camera.position.z -= Math.cos(camera.rotation.y)*0.1;
-  }
-  if(b.val){
-    camera.position.x += Math.sin(camera.rotation.y)*0.1;
-    camera.position.z += Math.cos(camera.rotation.y)*0.1;
-  }
-  if(l.val){
-    camera.position.x -= Math.cos(camera.rotation.y)*0.1;
-    camera.position.z += Math.sin(camera.rotation.y)*0.1;
-  }
-  if(r.val){
-    camera.position.x += Math.cos(camera.rotation.y)*0.1;
-    camera.position.z -= Math.sin(camera.rotation.y)*0.1;
-  }
-
-  // ENEMIGO TE SIGUE
-  enemy.position.x += (camera.position.x - enemy.position.x)*0.01;
-  enemy.position.z += (camera.position.z - enemy.position.z)*0.01;
-
-  // LINERNA
-  if(lightOn){
-    light.position.copy(camera.position);
-  }
-
-  renderer.render(scene, camera);
-}
-
-animate();
-</script>
-
+    <footer>
+        <p>¡Gracias por visitar! w</p>
+    </footer>
 </body>
 </html>
